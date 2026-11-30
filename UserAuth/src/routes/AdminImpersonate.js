@@ -62,6 +62,7 @@ AdminImpersonateRouter.post(
 
 AdminImpersonateRouter.post(
   "/users/admin/impersonate/:id",
+  currentUser,
   adminAuthorization,
   noImpersonation,
   async (req, res) => {
