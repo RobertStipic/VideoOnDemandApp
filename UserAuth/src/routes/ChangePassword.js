@@ -1,6 +1,10 @@
 import express from "express";
 import { body, validationResult } from "express-validator";
-import { userAuthorization, currentUser } from "@robstipic/middlewares";
+import {
+  userAuthorization,
+  currentUser,
+  noImpersonation,
+} from "@robstipic/middlewares";
 import { User } from "../models/user.js";
 import { PasswordEncription } from "../services/passwordHash.js";
 import {
@@ -28,6 +32,7 @@ ChangePasswordRouter.patch(
   ],
   currentUser,
   userAuthorization,
+  noImpersonation,
   async (req, res) => {
     try {
       const errors = validationResult(req);

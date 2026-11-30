@@ -1,5 +1,9 @@
 import express from "express";
-import { adminAuthorization, Subjects } from "@robstipic/middlewares";
+import {
+  adminAuthorization,
+  Subjects,
+  noImpersonation,
+} from "@robstipic/middlewares";
 import { natsWrapperClient } from "../nats-wrapper.js";
 import { MovieDeletedPublisher } from "../events/publishers/movie-deleted-publisher.js";
 import { AdminActionPublisher } from "../events/publishers/admin-action-publisher.js";
@@ -9,6 +13,7 @@ const deleteMovieRouter = express.Router();
 deleteMovieRouter.delete(
   "/movies-admin/delete/:imdbID",
   adminAuthorization,
+  noImpersonation,
   async (req, res) => {
     try {
       const { imdbID } = req.params;

@@ -1,7 +1,11 @@
 import express from "express";
 import multer from "multer";
 import { body, validationResult } from "express-validator";
-import { adminAuthorization, Subjects } from "@robstipic/middlewares";
+import {
+  adminAuthorization,
+  Subjects,
+  noImpersonation,
+} from "@robstipic/middlewares";
 import { natsWrapperClient } from "../nats-wrapper.js";
 import { MovieUploadedPublisher } from "../events/publishers/movie-uploaded-publisher.js";
 import { AdminActionPublisher } from "../events/publishers/admin-action-publisher.js";
@@ -24,6 +28,7 @@ const upload = multer({ storage });
 uploadMovieRouter.post(
   "/movies-admin/upload",
   adminAuthorization,
+  noImpersonation,
   upload.single("video"),
   [
     body("Title")

@@ -1,5 +1,9 @@
 import express from "express";
-import { adminAuthorization, Subjects } from "@robstipic/middlewares";
+import {
+  adminAuthorization,
+  Subjects,
+  noImpersonation,
+} from "@robstipic/middlewares";
 import { Subscription } from "../models/subscription.js";
 import { natsWrapperClient } from "../nats-wrapper.js";
 import { SubscriptionCancelledPublisher } from "../events/publisher/subscription-cancelled-publisher.js";
@@ -11,6 +15,7 @@ const adminCancelRouter = express.Router();
 adminCancelRouter.delete(
   "/subscription/admin/remove/:id",
   adminAuthorization,
+  noImpersonation,
   async (req, res) => {
     try {
       const { id } = req.params;

@@ -8,6 +8,7 @@ import {
   Subjects,
   currentUser,
   userAuthorization,
+  noImpersonation,
 } from "@robstipic/middlewares";
 import { natsWrapperClient } from "../nats-wrapper.js";
 
@@ -36,6 +37,7 @@ DeleteRouter.delete(
   ],
   currentUser,
   userAuthorization,
+  noImpersonation,
   async (req, res) => {
     try {
       const errors = validationResult(req);

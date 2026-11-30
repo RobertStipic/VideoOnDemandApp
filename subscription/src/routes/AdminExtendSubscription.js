@@ -1,6 +1,10 @@
 import express from "express";
 import { body, validationResult } from "express-validator";
-import { adminAuthorization, Subjects } from "@robstipic/middlewares";
+import {
+  adminAuthorization,
+  Subjects,
+  noImpersonation,
+} from "@robstipic/middlewares";
 import { Subscription } from "../models/subscription.js";
 import { natsWrapperClient } from "../nats-wrapper.js";
 import { SubscriptionAdminExtendedPublisher } from "../events/publisher/subscription-admin-extended-publisher.js";
@@ -12,6 +16,7 @@ const adminExtendRouter = express.Router();
 adminExtendRouter.patch(
   "/subscription/admin/extend/:id",
   adminAuthorization,
+  noImpersonation,
   [
     body("days")
       .isInt({ min: 1, max: 365 })

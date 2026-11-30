@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import {
   currentUser,
   adminAuthorization,
+  noImpersonation,
   Subjects,
 } from "@robstipic/middlewares";
 import { User } from "../models/user.js";
@@ -14,6 +15,8 @@ const AdminImpersonateRouter = express.Router();
 AdminImpersonateRouter.post(
   "/users/admin/impersonate/exit",
   currentUser,
+  adminAuthorization,
+  noImpersonation,
   async (req, res) => {
     res.clearCookie("impersonationToken", {
       httpOnly: true,

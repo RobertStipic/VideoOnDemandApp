@@ -1,6 +1,10 @@
 import express from "express";
 import { body, validationResult } from "express-validator";
-import { adminAuthorization, Subjects } from "@robstipic/middlewares";
+import {
+  adminAuthorization,
+  Subjects,
+  noImpersonation,
+} from "@robstipic/middlewares";
 import { Subscription } from "../models/subscription.js";
 import { natsWrapperClient } from "../nats-wrapper.js";
 import { SubscriptionAdminCreatedPublisher } from "../events/publisher/subscription-admin-created-publisher.js";
@@ -13,6 +17,7 @@ const adminCreateRouter = express.Router();
 adminCreateRouter.post(
   "/subscription/admin/create",
   adminAuthorization,
+  noImpersonation,
   [
     body("email").isEmail().withMessage("Valid email required"),
     body("plan")

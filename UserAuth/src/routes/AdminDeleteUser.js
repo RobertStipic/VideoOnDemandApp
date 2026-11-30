@@ -2,6 +2,7 @@ import express from "express";
 import {
   currentUser,
   adminAuthorization,
+  noImpersonation,
   Subjects,
 } from "@robstipic/middlewares";
 import { User } from "../models/user.js";
@@ -15,6 +16,7 @@ AdminDeleteUserRouter.delete(
   "/users/admin/:id",
   currentUser,
   adminAuthorization,
+  noImpersonation,
   async (req, res) => {
     try {
       const { id } = req.params;
