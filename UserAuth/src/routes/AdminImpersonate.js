@@ -15,22 +15,55 @@ const AdminImpersonateRouter = express.Router();
 AdminImpersonateRouter.post(
   "/users/admin/impersonate/exit",
   currentUser,
-  adminAuthorization,
-  noImpersonation,
   async (req, res) => {
+    const impersonationToken = req.cookies?.impersonationToken;
+    let adminEmail = null;
+    let targetId = null;
+    let targetEmail = null;
+
+    if (impersonationToken) {
+      try {
+        const decoded = jwt.verify(
+          impersonationToken,
+          process.env.JWT_PRIVATE_KEY,
+          { ignoreExpiration: true },
+        );
+        adminEmail = decoded.impersonatedBy;
+        targetId = decoded.id;
+        targetEmail = decoded.email;
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
     res.clearCookie("impersonationToken", {
       httpOnly: true,
       secure: true,
       sameSite: "strict",
     });
+
+    if (adminEmail && targetEmail) {
+      await new AdminActionPublisher(
+        natsWrapperClient.jsClient,
+        Subjects.AdminActionLogged,
+      ).publish({
+        adminEmail,
+        action: "user:impersonation-exit",
+        service: "userauth",
+        targetId,
+        targetEmail,
+        details: { reason: "Admin exited impersonation" },
+        timestamp: new Date().toISOString(),
+      });
+    }
     res.status(200).send("Exited impersonation");
   },
 );
 
 AdminImpersonateRouter.post(
   "/users/admin/impersonate/:id",
-  currentUser,
   adminAuthorization,
+  noImpersonation,
   async (req, res) => {
     try {
       const { id } = req.params;
