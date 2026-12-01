@@ -9,6 +9,7 @@ export default function AdminAuditLog({
   subscriptionActions: initialSubscriptionActions,
   movieActions: initialMovieActions,
   userActions: initialUserActions,
+  impersonationActions: initialImpersonationActions,
 }) {
   const { user } = useAuth();
   const router = useRouter();
@@ -17,6 +18,7 @@ export default function AdminAuditLog({
   const [subscriptionActions] = useState(initialSubscriptionActions || []);
   const [movieActions] = useState(initialMovieActions || []);
   const [userActions] = useState(initialUserActions || []);
+  const [impersonationActions] = useState(initialImpersonationActions || []);
 
   const [search, setSearch] = useState("");
   const [actionFilter, setActionFilter] = useState("all");
@@ -38,8 +40,9 @@ export default function AdminAuditLog({
       ? subscriptionActions
       : tab === "movies"
         ? movieActions
-        : userActions;
-
+        : tab === "users"
+          ? userActions
+          : impersonationActions;
   const filtered = useMemo(() => {
     let result = currentActions;
 
@@ -122,6 +125,14 @@ export default function AdminAuditLog({
             User Deletion
           </button>
         </li>
+        <li className="nav-item">
+          <button
+            className={`nav-link ${tab === "impersonation" ? "active" : ""}`}
+            onClick={() => setTab("impersonation")}
+          >
+            Impersonation
+          </button>
+        </li>
       </ul>
 
       {/* Filters */}
@@ -158,6 +169,14 @@ export default function AdminAuditLog({
             {tab === "users" && (
               <option value="user:delete">User Delete</option>
             )}
+            {tab === "impersonation" && (
+              <>
+                <option value="user:impersonate">User Impersonate</option>
+                <option value="user:impersonation-exit">
+                  Impersonation Exit
+                </option>
+              </>
+            )}
           </select>
         </div>
       </div>
@@ -192,10 +211,14 @@ export default function AdminAuditLog({
                         log.action.includes("cancel") ||
                         log.action.includes("delete")
                           ? "bg-danger"
-                          : log.action.includes("create") ||
-                              log.action.includes("upload")
+                          : log.action === "user:impersonate"
                             ? "bg-success"
-                            : "bg-info"
+                            : log.action === "user:impersonation-exit"
+                              ? "bg-danger"
+                              : log.action.includes("create") ||
+                                  log.action.includes("upload")
+                                ? "bg-success"
+                                : "bg-info"
                       }`}
                     >
                       {log.action}
@@ -236,11 +259,23 @@ export async function getServerSideProps(context) {
     getServerData(context, "/audit/logs?service=userauth").catch(() => null),
   ]);
 
+  const allUserActions = usersData?.data || [];
+
+  const userDeletionActions = allUserActions.filter(
+    (log) => log.action === "user:delete",
+  );
+
+  const impersonationActions = allUserActions.filter(
+    (log) =>
+      log.action === "user:impersonate" ||
+      log.action === "user:impersonation-exit",
+  );
   return {
     props: {
       subscriptionActions: subscriptionData?.data || [],
       movieActions: moviesData?.data || [],
-      userActions: usersData?.data || [],
+      userActions: userDeletionActions,
+      impersonationActions: impersonationActions,
     },
   };
 }
