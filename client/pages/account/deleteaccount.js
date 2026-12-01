@@ -42,6 +42,8 @@ const DeleteAccount = () => {
         setErrors(err.response.data);
       } else if (err.response.status === 401) {
         setErrors([{ msg: err.response.data }]);
+      } else if (err.response.status === 403) {
+        setErrors([{ msg: err.response.data }]);
       } else if (err.response.status === 404) {
         setErrors([{ msg: err.response.data }]);
       } else if (err.response.status === 500) {

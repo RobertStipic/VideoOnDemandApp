@@ -29,6 +29,8 @@ const ChangePassword = () => {
     } catch (err) {
       if (err.response.status === 400) {
         setErrors([{ msg: err.response.data }]);
+      } else if (err.response.status === 403) {
+        setErrors([{ msg: err.response.data }]);
       } else if (err.response.status === 500) {
         setErrors([{ msg: err.response.data }]);
       }
