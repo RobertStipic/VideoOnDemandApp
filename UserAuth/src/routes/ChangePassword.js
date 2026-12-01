@@ -1,8 +1,8 @@
 import express from "express";
 import { body, validationResult } from "express-validator";
 import {
-  userAuthorization,
   currentUser,
+  userAuthorization,
   noImpersonation,
 } from "@robstipic/middlewares";
 import { User } from "../models/user.js";
