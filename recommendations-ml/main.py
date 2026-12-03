@@ -6,7 +6,7 @@ from nats.errors import TimeoutError
 SERVICE_NAME = "python-ml-recommender"
 
 async def main():
-    nc = await nats.connect("nats://nats-srv:4222")
+    nc = await nats.connect(os.environ.get("NATS_URL", "nats://nats-srv:4222"))
     print(f"[{SERVICE_NAME}] Connected to NATS")
 
     js = nc.jetstream()
