@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recommendations-ml-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: recommendations-ml
+  template:
+    metadata:
+      labels:
+        app: recommendations-ml
+    spec:
+      initContainers:
+        - name: wait-for-nats
+          image: busybox
+          command: ["sh", "-c", "until nc -z nats-srv:4222; do sleep 1; done"]
+      containers:
+        - name: recommendations-ml
+          image: stile95/recommendations-ml:latest
+          env:
+            - name: NATS_URL
+              value: "nats://nats-srv:4222"
