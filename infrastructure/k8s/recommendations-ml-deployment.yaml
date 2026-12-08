@@ -22,3 +22,7 @@ spec:
           env:
             - name: NATS_URL
               value: "nats://nats-srv:4222"
+            - name: DATABASE_URL
+              value: "mongodb://watch-history-mongo-srv:27017/watch-history"
+            - name: TRIGGER_EVERY
+              value: "5"
