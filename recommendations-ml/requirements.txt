@@ -1,3 +1,4 @@
 nats-py
 pandas
 numpy
+pymongo
