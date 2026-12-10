@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import nats
+import pandas as pd
 from nats.errors import TimeoutError
 from pymongo import MongoClient
 
@@ -32,15 +33,33 @@ async def main():
             avg_rating = data.get("averageRating")
             review_count = data.get("reviewCount")
 
-            review_counter += 1 
+            review_counter += 1
 
             print(f"[{SERVICE_NAME}] Received rating update for {movie_id}: {avg_rating} ({review_count} reviews)", flush=True)
-            
+
             if review_counter % TRIGGER_EVERY == 0:
                 print(
-                    f"[{SERVICE_NAME}] Trigger at {review_counter} reviews",
+                    f"[{SERVICE_NAME}] [TRIGGER] Reached {review_counter} reviews",
                     flush=True,
                 )
+
+                all_reviews = list(
+                    db.reviews.find({}, {"movieId": 1, "rating": 1, "_id": 0})
+                )
+
+                if all_reviews:
+                    df = pd.DataFrame(all_reviews)
+                    stats = (
+                        df.groupby("movieId")["rating"]
+                        .agg(["mean", "count"])
+                        .reset_index()
+                    )
+                    stats.columns = ["movieId", "averageRating", "reviewCount"]
+                    top3 = stats.nlargest(3, "averageRating")
+                    print(
+                        f"[{SERVICE_NAME}] Top 3 movies:\n{top3.to_string()}",
+                        flush=True,
+                    )
 
             await msg.ack()
         except Exception as e:
