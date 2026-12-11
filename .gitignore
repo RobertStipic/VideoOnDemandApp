@@ -9,3 +9,10 @@ middlewares/
 movies/src/output
 nats-test/
 client/.next
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+.pytest_cache/
+venv/
+.venv/
