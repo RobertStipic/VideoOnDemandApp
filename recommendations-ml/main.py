@@ -60,6 +60,26 @@ async def main():
                         f"[{SERVICE_NAME}] Top 3 movies:\n{top3.to_string()}",
                         flush=True,
                     )
+                    recommendations = [
+                        {
+                            "movieId": row["movieId"],
+                            "averageRating": round(float(row["averageRating"]), 2),
+                            "reviewCount": int(row["reviewCount"]),
+                        }
+                        for _, row in top3.iterrows()
+                    ]
+
+                    await js.publish(
+                        "vodapp.ml:recommendations-updated",
+                        json.dumps({
+                            "recommendations": recommendations,
+                            "triggeredAt": review_counter,
+                        }).encode(),
+                    )
+                    print(
+                        f"[{SERVICE_NAME}] Published {len(recommendations)} recommendations to NATS",
+                        flush=True,
+                    )
 
             await msg.ack()
         except Exception as e:
