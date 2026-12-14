@@ -4,6 +4,7 @@ import { useState } from "react";
 import api from "../api/axios-instance";
 import ContinueWatchingCard from "../components/continueWatchingCard";
 import TrendingMovieCard from "../components/trendingMovieCard";
+import TabbedMovieCarousel from "../components/TabbedMovieCarousel.js";
 import MovieCard from "../components/movieCard";
 
 const LandingPage = ({
@@ -11,6 +12,7 @@ const LandingPage = ({
   continueWatching: initialContinueWatching = [],
   recentlyAdded = [],
   trending = [],
+  bestRated = [],
 }) => {
   const isSubscribed = currentUser?.isSubscribed;
   const [continueWatching, setContinueWatching] = useState(
@@ -112,29 +114,16 @@ const LandingPage = ({
           </div>
         </div>
       )}
-      {recentlyAdded.length > 0 && (
-        <div className="container py-4">
-          <h2 className="mb-3">Recently Added</h2>
-          <div className="row g-4">
-            {recentlyAdded.map((movie) => (
-              <div className="col-12 col-md-6 col-lg-4" key={movie.imdbID}>
-                <MovieCard movie={movie} />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-      {trending.length > 0 && (
-        <div className="container py-4">
-          <h2 className="mb-3">Trending This Week</h2>
-          <div className="row g-3">
-            {trending.map((item, index) => (
-              <div className="col-6 col-md-4 col-lg-2" key={item.movieId}>
-                <TrendingMovieCard movie={item} rank={index + 1} />
-              </div>
-            ))}
-          </div>
-        </div>
+      {(bestRated.length > 0 ||
+        trending.length > 0 ||
+        recentlyAdded.length > 0) && (
+        <TabbedMovieCarousel
+          sections={[
+            { title: "Best Rated", movies: bestRated },
+            { title: "Trending This Week", movies: trending },
+            { title: "Recently Added", movies: recentlyAdded },
+          ]}
+        />
       )}
       <div className="container py-1">
         <h2 className="text-center mb-3">Why choose VodApp?</h2>
@@ -240,17 +229,20 @@ const LandingPage = ({
 };
 
 export async function getServerSideProps(context) {
-  const [continueWatching, recentlyAdded, trending] = await Promise.all([
-    getServerData(context, "/history/continue").catch(() => []),
-    getServerData(context, "/movies/recent").catch(() => []),
-    getServerData(context, "/history/trending").catch(() => []),
-  ]);
+  const [continueWatching, trending, recentlyAdded, bestRated] =
+    await Promise.all([
+      getServerData(context, "/history/continue").catch(() => []),
+      getServerData(context, "/history/trending").catch(() => []),
+      getServerData(context, "/movies/recent").catch(() => []),
+      getServerData(context, "/recommendations/best-rated").catch(() => []),
+    ]);
 
   return {
     props: {
       continueWatching: continueWatching || [],
-      recentlyAdded: recentlyAdded || [],
       trending: trending || [],
+      recentlyAdded: recentlyAdded || [],
+      bestRated: bestRated || [],
     },
   };
 }
