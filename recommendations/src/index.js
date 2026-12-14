@@ -7,11 +7,13 @@ import { constants } from "./constants/general.js";
 import { VectorQueryRouter } from "./routes/VectorQuery.js";
 import { initializeCSV } from "./services/loadCSVtoDB.js";
 import { MoviePlayedRouter } from "./routes/MoviePlayed.js";
+import { BestRatedRouter } from "./routes/BestRated.js";
 import { createVectorSearch } from "./services/createIndex.js";
 import { natsWrapperClient } from "./nats-client.js";
 import { MovieUploadedListener } from "./events/listeners/movie-uploaded-listener.js";
 import { MovieDeletedListener } from "./events/listeners/movie-deleted-listener.js";
 import { MovieRatingUpdatedListener } from "./events/listeners/movie-rating-updated-listener.js";
+import { MLRecommendationsUpdatedListener } from "./events/listeners/ml-recommendations-updated-listener.js";
 import { Subjects } from "@robstipic/middlewares";
 import { natsQueues } from "./constants/queues.js";
 
@@ -28,7 +30,9 @@ app.use(
   }),
 );
 app.use(VectorQueryRouter);
+app.use(BestRatedRouter);
 app.use(MoviePlayedRouter);
+
 app.all("*", (req, res) => {
   res.status(404).send("Route not found");
 });
@@ -67,6 +71,11 @@ const startApp = async () => {
       natsWrapperClient.jsClient,
       Subjects.MovieRatingUpdated,
       natsQueues.MovieRatingUpdated,
+    ).listen();
+    new MLRecommendationsUpdatedListener(
+      natsWrapperClient.jsClient,
+      Subjects.MLRecommendationsUpdated,
+      natsQueues.MLRecommendationsUpdated,
     ).listen();
 
     app.listen(3000, () => {
