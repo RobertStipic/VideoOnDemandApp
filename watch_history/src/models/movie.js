@@ -22,8 +22,34 @@ const MoviesSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    averageRating: { type: Number, default: 0 },
-    reviewCount: { type: Number, default: 0 },
+    Genre: {
+      type: String,
+      required: true,
+    },
+    Actors: {
+      type: String,
+      required: true,
+    },
+    Plot: {
+      type: String,
+      required: true,
+    },
+    Language: {
+      type: String,
+      required: true,
+    },
+    imdbRating: {
+      type: String,
+      required: true,
+    },
+    averageRating: {
+      type: Number,
+      default: 0,
+    },
+    reviewCount: {
+      type: Number,
+      default: 0,
+    },
   },
   { versionKey: false },
 );
