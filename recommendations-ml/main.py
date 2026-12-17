@@ -5,6 +5,7 @@ import nats
 import pandas as pd
 from nats.errors import TimeoutError
 from pymongo import MongoClient
+from sklearn.metrics.pairwise import cosine_similarity
 
 SERVICE_NAME = "python-ml-recommender"
 

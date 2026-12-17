@@ -2,3 +2,4 @@ nats-py
 pandas
 numpy
 pymongo
+scikit-learn
