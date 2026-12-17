@@ -38,6 +38,9 @@ TrendingRouter.get("/history/trending", async (req, res) => {
           Poster: 1,
           Year: 1,
           Runtime: 1,
+          Genre: 1,
+          Plot: 1,
+          imdbID: 1,
           averageRating: 1,
           reviewCount: 1,
           _id: 0,
@@ -47,6 +50,7 @@ TrendingRouter.get("/history/trending", async (req, res) => {
       if (movieInfo) {
         result.push({
           movieId: entry._id,
+          imdbID: entry._id,
           count: entry.count,
           ...movieInfo,
         });
