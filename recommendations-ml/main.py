@@ -61,6 +61,41 @@ async def main():
                         f"[{SERVICE_NAME}] Top 3 movies:\n{top3.to_string()}",
                         flush=True,
                     )
+                    movies_collection = db.movies
+                    movie_genres = {}
+                    for movie_id in stats["movieId"].tolist():
+                        movie_doc = movies_collection.findOne(
+                            {"movieId": movie_id}, {"Genre": 1, "_id": 0}
+                        )
+                        if movie_doc and movie_doc.get("Genre"):
+                            movie_genres[movie_id] = movie_doc["Genre"]
+
+                    if movie_genres:
+                        genre_df = pd.DataFrame(
+                            [
+                                {"movieId": mid, "Genre": genre}
+                                for mid, genre in movie_genres.items()
+                            ]
+                        )
+                        genre_vectors = pd.get_dummies(
+                            genre_df["Genre"].str.get_dummies(sep=", ")
+                        )
+                        similarity_matrix = cosine_similarity(genre_vectors)
+                        top_movie_id = top3.iloc[0]["movieId"]
+                        top_movie_index = genre_df[
+                            genre_df["movieId"] == top_movie_id
+                        ].index[0]
+                        similar_indices = similarity_matrix[top_movie_index].argsort()[
+                            ::-1
+                        ][1:4]  
+                        similar_movies = genre_df.iloc[similar_indices][
+                            "movieId"
+                        ].tolist()
+
+                        print(
+                            f"[{SERVICE_NAME}] Movies similar to {top_movie_id}: {similar_movies}",
+                            flush=True,
+                        )
                     recommendations = [
                         {
                             "movieId": row["movieId"],
